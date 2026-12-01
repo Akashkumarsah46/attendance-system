@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1><%= heading %></h1></div>
+<div class="card narrow">
+  <form method="post" action="<%= action %>" class="form">
+    <label>Subject name <input type="text" name="name" value="<%= subject.name || '' %>" required></label>
+    <div class="row">
+      <label>Subject code <input type="text" name="code" value="<%= subject.code || '' %>" placeholder="e.g. MATH101" required></label>
+      <label>Class / section <input type="text" name="className" list="class-list" value="<%= subject.className || '' %>" placeholder="e.g. 10-A" required></label>
+    </div>
+    <datalist id="class-list"><% classes.forEach(function (c) { %><option value="<%= c %>"><% }) %></datalist>
+    <label>Teacher (optional)
+      <select name="teacher">
+        <option value="">— Unassigned —</option>
+        <% teachers.forEach(function (t) { %>
+          <option value="<%= t._id %>" <%= String(subject.teacher || '') === String(t._id) ? 'selected' : '' %>><%= t.name %> (<%= t.role %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <p class="muted small">Students are enrolled automatically: everyone in the same class as the subject appears when you mark attendance.</p>
+    <div class="form-actions">
+      <button class="btn" type="submit">Save</button>
+      <a class="btn btn-ghost" href="/subjects">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

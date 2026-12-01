@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="auth-card card">
+  <div class="auth-logo"><span class="brand-mark">A</span></div>
+  <h1>Welcome back</h1>
+  <p class="muted">Log in to manage student attendance.</p>
+  <form method="post" action="/login" class="form">
+    <label>Email
+      <input type="email" name="email" value="<%= values.email || '' %>" required autofocus>
+    </label>
+    <label>Password
+      <input type="password" name="password" required>
+    </label>
+    <button class="btn btn-block" type="submit">Log in</button>
+  </form>
+  <p class="muted center">No account? <a href="/register">Register</a></p>
+</div>
+<%- include('../partials/footer') %>

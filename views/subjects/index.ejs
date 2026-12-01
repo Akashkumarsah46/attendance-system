@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Subjects</h1>
+  <a class="btn" href="/subjects/new">+ Add subject</a>
+</div>
+<div class="card">
+  <% if (!subjects.length) { %>
+    <div class="empty-state"><p>No subjects yet.</p><a class="btn" href="/subjects/new">Add a subject</a></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Subject</th><th>Class</th><th>Teacher</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+        <% subjects.forEach(function (s) { %>
+        <tr>
+          <td><strong><%= s.code %></strong></td>
+          <td><%= s.name %></td>
+          <td><span class="chip"><%= s.className %></span></td>
+          <td><%= s.teacher ? s.teacher.name : '—' %></td>
+          <td class="right actions">
+            <a class="btn btn-ghost btn-sm" href="/attendance/mark?subject=<%= s._id %>">Mark</a>
+            <a class="btn btn-ghost btn-sm" href="/subjects/<%= s._id %>/edit">Edit</a>
+            <% if (user.role === 'admin') { %>
+            <form method="post" action="/subjects/<%= s._id %>/delete" data-confirm="Delete <%= s.name %> and all its attendance records?">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

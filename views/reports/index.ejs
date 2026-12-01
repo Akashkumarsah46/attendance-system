@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Attendance Reports</h1>
+  <div class="btn-group">
+    <a class="btn btn-ghost" href="/reports/export?<%= query %>">⬇ Export CSV</a>
+    <button class="btn btn-ghost" type="button" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<form method="get" action="/reports" class="filters card no-print">
+  <label>Subject
+    <select name="subject">
+      <option value="">All subjects</option>
+      <% subjects.forEach(function (s) { %><option value="<%= s._id %>" <%= filters.subject === String(s._id) ? 'selected' : '' %>><%= s.name %> (<%= s.className %>)</option><% }) %>
+    </select>
+  </label>
+  <label>Class
+    <select name="className">
+      <option value="">All classes</option>
+      <% classes.forEach(function (c) { %><option value="<%= c %>" <%= filters.className === c ? 'selected' : '' %>><%= c %></option><% }) %>
+    </select>
+  </label>
+  <label>From <input type="date" name="from" value="<%= filters.from %>"></label>
+  <label>To <input type="date" name="to" value="<%= filters.to %>"></label>
+  <button class="btn" type="submit">Generate</button>
+  <a class="btn btn-ghost" href="/reports">Reset</a>
+</form>
+
+<div class="card">
+  <div class="toolbar">
+    <h2>Per-student summary</h2>
+    <% if (overall !== null) { %>
+      <span class="muted">Overall attendance: <span class="pct <%= overall < threshold ? 'pct-low' : 'pct-ok' %>"><%= overall %>%</span></span>
+    <% } %>
+  </div>
+  <% if (!rows.length) { %>
+    <div class="empty-state"><p>No attendance data for these filters.</p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Roll</th><th>Student</th><th>Class</th><th>Subject</th><th>Total</th><th>Present</th><th>Late</th><th>Absent</th><th>Attendance</th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function (r) { %>
+        <tr>
+          <td><%= r.student.rollNo %></td>
+          <td><%= r.student.name %></td>
+          <td><%= r.student.className %></td>
+          <td><%= r.subject.name %> <span class="muted small">(<%= r.subject.code %>)</span></td>
+          <td><%= r.total %></td>
+          <td><%= r.present %></td>
+          <td><%= r.late %></td>
+          <td><%= r.absent %></td>
+          <td>
+            <div class="meter"><div class="meter-fill <%= r.percentage < threshold ? 'low' : '' %>" style="width: <%= r.percentage %>%"></div></div>
+            <span class="pct <%= r.percentage < threshold ? 'pct-low' : 'pct-ok' %>"><%= r.percentage %>%</span>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Percentage = (present + late) ÷ total classes. Below <%= threshold %>% is highlighted.</p>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Attendance Records</h1>
+  <a class="btn" href="/attendance/mark">Mark attendance</a>
+</div>
+
+<form method="get" action="/attendance/records" class="filters card">
+  <label>Subject
+    <select name="subject">
+      <option value="">All subjects</option>
+      <% subjects.forEach(function (s) { %><option value="<%= s._id %>" <%= filters.subject === String(s._id) ? 'selected' : '' %>><%= s.name %> (<%= s.className %>)</option><% }) %>
+    </select>
+  </label>
+  <label>Exact date <input type="date" name="date" value="<%= filters.date %>"></label>
+  <label>From <input type="date" name="from" value="<%= filters.from %>"></label>
+  <label>To <input type="date" name="to" value="<%= filters.to %>"></label>
+  <label>Status
+    <select name="status">
+      <option value="">Any</option>
+      <% ['present','late','absent'].forEach(function (st) { %><option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st.charAt(0).toUpperCase() + st.slice(1) %></option><% }) %>
+    </select>
+  </label>
+  <button class="btn" type="submit">Apply</button>
+  <a class="btn btn-ghost" href="/attendance/records">Reset</a>
+</form>
+
+<div class="card">
+  <% if (!records.length) { %>
+    <div class="empty-state"><p>No records match these filters.</p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Subject</th><th>Roll</th><th>Student</th><th>Status</th><th class="right">Correct</th></tr></thead>
+      <tbody>
+        <% records.forEach(function (r) { %>
+        <tr>
+          <td><%= fmt(r.date) %></td>
+          <td><%= r.subject ? r.subject.name : '—' %></td>
+          <td><%= r.student ? r.student.rollNo : '—' %></td>
+          <td><%= r.student ? r.student.name : 'Deleted student' %></td>
+          <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+          <td class="right actions">
+            <form method="post" action="/attendance/<%= r._id %>/update" class="inline-edit">
+              <input type="hidden" name="returnTo" value="<%= returnTo %>">
+              <select name="status" aria-label="Change status">
+                <% ['present','late','absent'].forEach(function (st) { %><option value="<%= st %>" <%= r.status === st ? 'selected' : '' %>><%= st.charAt(0).toUpperCase() + st.slice(1) %></option><% }) %>
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+            </form>
+            <% if (user.role === 'admin') { %>
+            <form method="post" action="/attendance/<%= r._id %>/delete" data-confirm="Delete this attendance record?">
+              <input type="hidden" name="returnTo" value="<%= returnTo %>">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span class="muted small"><%= total %> record(s) · page <%= page %> of <%= pages %></span>
+    <div class="btn-group">
+      <% if (page > 1) { %><a class="btn btn-ghost btn-sm" href="/attendance/records?<%= query %>&page=<%= page - 1 %>">← Prev</a><% } %>
+      <% if (page < pages) { %><a class="btn btn-ghost btn-sm" href="/attendance/records?<%= query %>&page=<%= page + 1 %>">Next →</a><% } %>
+    </div>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

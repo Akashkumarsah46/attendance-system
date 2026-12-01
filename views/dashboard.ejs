@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted"><%= pretty(new Date(today + 'T00:00:00Z')) %></p>
+  </div>
+  <a class="btn" href="/attendance/mark">Mark today's attendance</a>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="stat-label">Total students</span><span class="stat-value"><%= totalStudents %></span></div>
+  <div class="stat"><span class="stat-label">Subjects</span><span class="stat-value"><%= totalSubjects %></span></div>
+  <div class="stat stat-green"><span class="stat-label">Present today</span><span class="stat-value"><%= todayStats.present %></span></div>
+  <div class="stat stat-amber"><span class="stat-label">Late today</span><span class="stat-value"><%= todayStats.late %></span></div>
+  <div class="stat stat-red"><span class="stat-label">Absent today</span><span class="stat-value"><%= todayStats.absent %></span></div>
+  <div class="stat stat-alert"><span class="stat-label">Low attendance (&lt;<%= threshold %>%)</span><span class="stat-value"><%= lowCount %></span></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Last 7 days</h2>
+    <p class="muted small">Share of marked students who attended (present or late).</p>
+    <div class="bars">
+      <% week.forEach(function (d) { %>
+        <div class="bar-col" title="<%= d.date %>: <%= d.percentage === null ? 'no data' : d.percentage + '%' %>">
+          <span class="bar-val"><%= d.percentage === null ? '–' : d.percentage + '%' %></span>
+          <div class="bar-track"><div class="bar-fill <%= d.percentage !== null && d.percentage < threshold ? 'low' : '' %>" style="height: <%= d.percentage === null ? 0 : d.percentage %>%"></div></div>
+          <span class="bar-label"><%= d.label %></span>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Today's summary</h2>
+    <% if (todayStats.total === 0) { %>
+      <div class="empty-state small"><p>No attendance marked today yet.</p><a class="btn btn-sm" href="/attendance/mark">Mark now</a></div>
+    <% } else { %>
+      <ul class="summary-list">
+        <li><span class="dot dot-present"></span> Present <strong><%= todayStats.present %></strong></li>
+        <li><span class="dot dot-late"></span> Late <strong><%= todayStats.late %></strong></li>
+        <li><span class="dot dot-absent"></span> Absent <strong><%= todayStats.absent %></strong></li>
+        <li class="total">Total records <strong><%= todayStats.total %></strong></li>
+      </ul>
+      <a class="btn btn-ghost btn-sm" href="/attendance/records?date=<%= today %>">View today's records</a>
+    <% } %>
+  </section>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <h2>Low-attendance alerts</h2>
+    <a class="btn btn-ghost btn-sm" href="/reports">Full report</a>
+  </div>
+  <% if (!lowAttendance.length) { %>
+    <div class="empty-state small"><p>No students are below <%= threshold %>% attendance. 🎉</p></div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>Attended</th><th>Absent</th><th>Overall</th></tr></thead>
+        <tbody>
+          <% lowAttendance.forEach(function (r) { %>
+            <tr>
+              <td><%= r.student.rollNo %></td>
+              <td><%= r.student.name %></td>
+              <td><%= r.student.className %></td>
+              <td><%= r.attended %> / <%= r.total %></td>
+              <td><%= r.absent %></td>
+              <td><span class="pct pct-low"><%= r.percentage %>%</span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

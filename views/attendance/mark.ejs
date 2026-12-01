@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Mark Attendance</h1>
+  <a class="btn btn-ghost" href="/attendance/records">View records</a>
+</div>
+
+<form method="get" action="/attendance/mark" class="filters card">
+  <label>Subject
+    <select name="subject" required>
+      <option value="">Select a subject…</option>
+      <% subjects.forEach(function (s) { %>
+        <option value="<%= s._id %>" <%= subject && String(subject._id) === String(s._id) ? 'selected' : '' %>><%= s.name %> (<%= s.className %>)</option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Date <input type="date" name="date" value="<%= date %>" max="<%= today %>" required></label>
+  <button class="btn" type="submit">Load students</button>
+</form>
+
+<% if (subject) { %>
+<form method="post" action="/attendance/mark" class="card" id="markForm">
+  <input type="hidden" name="subject" value="<%= subject._id %>">
+  <input type="hidden" name="date" value="<%= date %>">
+  <div class="toolbar">
+    <div>
+      <h2><%= subject.name %> <span class="chip"><%= subject.className %></span></h2>
+      <p class="muted small"><%= pretty(new Date(date + 'T00:00:00Z')) %> · <%= students.length %> student(s)</p>
+    </div>
+    <% if (students.length) { %>
+    <div class="btn-group">
+      <button type="button" class="btn btn-ghost btn-sm" data-mark-all="present">All present</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-mark-all="absent">All absent</button>
+    </div>
+    <% } %>
+  </div>
+
+  <% if (!students.length) { %>
+    <div class="empty-state small"><p>No students in class <%= subject.className %>.</p><a class="btn btn-sm" href="/students/new">Add students</a></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="mark-table">
+      <thead><tr><th>Roll</th><th>Student</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% students.forEach(function (s) {
+             var saved = existing[s._id];
+             var current = saved || 'present'; %>
+        <tr>
+          <td><%= s.rollNo %></td>
+          <td><%= s.name %></td>
+          <td>
+            <div class="seg">
+              <% ['present', 'late', 'absent'].forEach(function (st) { %>
+                <label class="seg-opt seg-<%= st %>">
+                  <input type="radio" name="status[<%= s._id %>]" value="<%= st %>" <%= current === st ? 'checked' : '' %>>
+                  <span><%= st.charAt(0).toUpperCase() + st.slice(1) %></span>
+                </label>
+              <% }) %>
+            </div>
+          </td>
+          <td><span class="badge <%= saved ? 'badge-saved' : 'badge-new' %>"><%= saved ? 'Saved' : 'New' %></span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions sticky-actions">
+    <button class="btn" type="submit">Save attendance</button>
+    <span class="muted small">Saving again for the same subject and date updates the existing records.</span>
+  </div>
+  <% } %>
+</form>
+<% } %>
+<%- include('../partials/footer') %>

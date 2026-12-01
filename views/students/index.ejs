@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Students</h1>
+  <a class="btn" href="/students/new">+ Add student</a>
+</div>
+<form method="get" class="filters card">
+  <label>Search <input type="text" name="q" value="<%= q %>" placeholder="Name or roll no."></label>
+  <label>Class
+    <select name="className">
+      <option value="">All classes</option>
+      <% classes.forEach(function (c) { %><option value="<%= c %>" <%= c === className ? 'selected' : '' %>><%= c %></option><% }) %>
+    </select>
+  </label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-ghost" href="/students">Reset</a>
+</form>
+<div class="card">
+  <% if (!students.length) { %>
+    <div class="empty-state"><p>No students found.</p><a class="btn" href="/students/new">Add your first student</a></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Roll no.</th><th>Name</th><th>Class</th><th>Email</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+        <% students.forEach(function (s) { %>
+        <tr>
+          <td><%= s.rollNo %></td>
+          <td><%= s.name %></td>
+          <td><span class="chip"><%= s.className %></span></td>
+          <td><%= s.email || '—' %></td>
+          <td class="right actions">
+            <a class="btn btn-ghost btn-sm" href="/students/<%= s._id %>/edit">Edit</a>
+            <% if (user.role === 'admin') { %>
+            <form method="post" action="/students/<%= s._id %>/delete" data-confirm="Delete <%= s.name %> and all their attendance records?">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small"><%= students.length %> student(s)</p>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

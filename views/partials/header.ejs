@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>AttendTrack</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= user ? 'app' : 'guest' %>">
+<% if (user) { %>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><span class="brand-mark">A</span> AttendTrack</a>
+  <button class="nav-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <nav class="nav" id="nav">
+    <a href="/dashboard" class="<%= currentPath.startsWith('/dashboard') ? 'active' : '' %>">Dashboard</a>
+    <a href="/attendance/mark" class="<%= currentPath.startsWith('/attendance/mark') ? 'active' : '' %>">Mark</a>
+    <a href="/attendance/records" class="<%= currentPath.startsWith('/attendance/records') ? 'active' : '' %>">Records</a>
+    <a href="/reports" class="<%= currentPath.startsWith('/reports') ? 'active' : '' %>">Reports</a>
+    <a href="/students" class="<%= currentPath.startsWith('/students') ? 'active' : '' %>">Students</a>
+    <a href="/subjects" class="<%= currentPath.startsWith('/subjects') ? 'active' : '' %>">Subjects</a>
+    <% if (user.role === 'admin') { %><a href="/users" class="<%= currentPath.startsWith('/users') ? 'active' : '' %>">Users</a><% } %>
+  </nav>
+  <div class="userbox">
+    <span class="user-name"><%= user.name %> <span class="role role-<%= user.role %>"><%= user.role %></span></span>
+    <form method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">Logout</button></form>
+  </div>
+</header>
+<% } %>
+<main class="<%= user ? 'container' : 'auth-wrap' %>">
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %>" role="alert"><%= flash.message %></div>
+<% } %>

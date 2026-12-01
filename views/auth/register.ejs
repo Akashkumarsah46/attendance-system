@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="auth-card card">
+  <div class="auth-logo"><span class="brand-mark">A</span></div>
+  <h1>Create account</h1>
+  <p class="muted">The first account registered becomes the administrator.</p>
+  <form method="post" action="/register" class="form">
+    <label>Full name
+      <input type="text" name="name" value="<%= values.name || '' %>" required autofocus>
+    </label>
+    <label>Email
+      <input type="email" name="email" value="<%= values.email || '' %>" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" minlength="6" required>
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm" minlength="6" required>
+    </label>
+    <button class="btn btn-block" type="submit">Register</button>
+  </form>
+  <p class="muted center">Already registered? <a href="/login">Log in</a></p>
+</div>
+<%- include('../partials/footer') %>

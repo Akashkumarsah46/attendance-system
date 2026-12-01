@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1><%= heading %></h1></div>
+<div class="card narrow">
+  <form method="post" action="<%= action %>" class="form">
+    <label>Full name <input type="text" name="name" value="<%= student.name || '' %>" required></label>
+    <div class="row">
+      <label>Roll number <input type="text" name="rollNo" value="<%= student.rollNo || '' %>" required></label>
+      <label>Class / section <input type="text" name="className" list="class-list" value="<%= student.className || '' %>" placeholder="e.g. 10-A" required></label>
+    </div>
+    <datalist id="class-list"><% classes.forEach(function (c) { %><option value="<%= c %>"><% }) %></datalist>
+    <label>Email (optional) <input type="email" name="email" value="<%= student.email || '' %>"></label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Save</button>
+      <a class="btn btn-ghost" href="/students">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>
