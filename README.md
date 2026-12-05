@@ -1,4 +1,4 @@
-# Student Attendance Management System
+# Attendance Management System
 
 Teachers mark, correct and review daily attendance per subject, and generate reports by date and subject.
 
